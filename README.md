@@ -29,6 +29,8 @@ src/cascade/
   signals.py             per-item MSP and permutation agreement
   metrics.py             ECE (equal-mass), Brier, AUROC, AURC/E-AURC, bootstrap (tie-aware)
   cascade.py             budget curve, threshold regime, oracle, 2x2 table
+  recalibrate.py         temperature scaling (fit on calibration only)
+  routing.py             risk-controlled thresholds, two-feature logistic combiner
 scripts/                 stage_assets, make_splits, run_small, run_frontier, pilot_report
 slurm/run_small.sbatch   one H100, offline
 tests/                   pytest (synthetic data; no GPU or network)
@@ -112,6 +114,22 @@ CPU only, about a minute. The first run is the reference; temperatures are fit o
 evaluation split. Writes `results/compare/<tag>/<split>/report.md` (accuracy, ECE/Brier/NLL raw vs scaled,
 AUROC/AURC/E-AURC, cascade accuracy at 10/20/30/50% escalation, the 0.9-threshold regime, paired bootstrap
 differences) plus `reliability.png`, `risk_coverage.png`, `cascade.png`.
+
+## Escalation rules, cost and errors
+
+```bash
+python scripts/routing_analysis.py --runs base_nf4 ft_s1 ft_s2 ft_s3 --split test        # thresholds + combiner
+python scripts/routing_analysis.py --runs base_nf4 ft_s1 ft_s2 ft_s3 --split medqa_test  # threshold transfer
+python scripts/cost_subjects_errors.py --split test                                      # cost, subjects, errors
+```
+`routing_analysis.py` fits every rule on `calibration` and applies it unchanged: risk-controlled thresholds
+(the most permissive cut-off whose kept answers reach 75/80/85/90% accuracy on calibration; an empirical
+target, not a formal guarantee), threshold reuse (the base model's cut-off reused after fine-tuning), face
+value (escalate below 0.9), and the two-feature logistic combiner (option-probability log-odds + permutation
+agreement). CIs come from a joint bootstrap that re-tunes on resampled calibration items.
+`cost_subjects_errors.py` prices frontier calls from cached token counts ($4 / $20 per million input / output
+tokens for claude-opus-5-5) and reports cost at matched accuracy, per-subject results and error categories.
+Both write to `results/compare/` and run on CPU in under a minute.
 
 ## Conventions
 
