@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Does Domain Fine-Tuning Change the Cascade? — Final Report</title>
+<style>
+  @page { size: Letter; margin: 0.95in 1.05in 0.9in 1.05in; }
+  :root { --maroon: #8b1c2c; --rule: #c9c9c9; --ink: #1d1d1d; --muted: #6b6b6b; }
+  html { font-family: "Caladea", Georgia, serif; font-size: 10.6pt; color: var(--ink); line-height: 1.42; }
+  body { margin: 0; }
+  h1, h2, h3, .sans, table.meta td, table.data th, .caption, .fig-title { font-family: "Carlito", "Calibri", sans-serif; }
+  h1 { font-size: 21pt; margin: 4pt 0 6pt; font-weight: 700; color: #222; letter-spacing: -0.2pt; }
+  .subtitle { font-family: "Carlito", sans-serif; color: var(--maroon); font-size: 14pt; line-height: 1.25; margin: 0 0 14pt; }
+  hr.thin { border: 0; border-top: 0.6pt solid var(--rule); margin: 0; }
+  table.meta { width: 100%; border-collapse: collapse; margin: 0 0 4pt; font-size: 9.4pt; }
+  table.meta td { padding: 4.5pt 0; vertical-align: top; }
+  table.meta td.k { width: 28%; color: var(--muted); }
+  table.meta tr:first-child td { padding-top: 9pt; }
+  table.meta tr:last-child td { padding-bottom: 9pt; }
+  h2 { color: var(--maroon); font-size: 13.5pt; margin: 20pt 0 0; padding-bottom: 7pt; border-bottom: 0.6pt solid var(--rule); font-weight: 700; break-after: avoid; }
+  h2 + * { margin-top: 10pt; }
+  h3 { font-size: 10.8pt; margin: 12pt 0 4pt; font-weight: 700; break-after: avoid; }
+  p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+  ul { margin: 2pt 0 8pt 0; padding-left: 15pt; list-style: none; }
+  ul li { position: relative; margin: 0 0 4pt; text-align: justify; }
+  ul li::before { content: ""; position: absolute; left: -12pt; top: 0.42em; width: 5.5pt; height: 5.5pt; background: var(--maroon); }
+  ol { margin: 2pt 0 8pt; padding-left: 17pt; }
+  ol li { margin: 0 0 3pt; text-align: justify; }
+  b, strong { font-weight: 700; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.3pt; }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; background: #f5f5f3; padding: 6pt 8pt; margin: 4pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  table.data { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.2pt; break-inside: avoid; }
+  table.data th { text-align: left; font-weight: 700; padding: 6pt 6pt 5pt; border-top: 0.8pt solid #999; border-bottom: 0.6pt solid #999; vertical-align: bottom; }
+  table.data td { padding: 4.2pt 6pt; border-bottom: 0.4pt solid #e2e2e2; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0.8pt solid #999; }
+  table.data td.n, table.data th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data td.nw { white-space: nowrap; }
+  table.data.small td:nth-child(-n+2) { white-space: nowrap; }
+  figure.narrow img { width: 72%; margin: 0 auto; }
+  table.data td:first-child, table.data th:first-child { padding-left: 0; }
+  table.data td:last-child, table.data th:last-child { padding-right: 0; }
+  table.data tr.grp td { font-family: "Carlito", sans-serif; font-weight: 700; color: var(--maroon); padding-top: 7pt; border-bottom: 0.4pt solid #cfcfcf; }
+  table.data.small { font-size: 8.6pt; }
+  .caption { font-size: 8.8pt; color: var(--muted); margin: -5pt 0 11pt; text-align: left; line-height: 1.35; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figure .caption { margin: 5pt 0 0; }
+  .callout { border-left: 2.5pt solid var(--maroon); padding: 2pt 0 2pt 10pt; margin: 8pt 0 10pt; }
+  .callout p { margin: 0 0 4pt; }
+  .small { font-size: 9pt; }
+  .muted { color: var(--muted); }
+  .ack { font-size: 8.8pt; color: var(--muted); margin-top: 14pt; }
+  .refs p { text-align: left; padding-left: 14pt; text-indent: -14pt; font-size: 9pt; margin: 0 0 3.5pt; }
+  .def { margin: 0 0 8pt; break-inside: avoid; }
+  .def .name { font-family: "Carlito", sans-serif; font-weight: 700; }
+  .eq { display: block; text-align: center; margin: 4pt 0 5pt; font-size: 10.4pt; }
+  .eq i, .def i { font-family: "Caladea", Georgia, serif; }
+  .frac { display: inline-block; vertical-align: middle; text-align: center; margin: 0 2pt; }
+  .frac > span { display: block; padding: 0 2pt; }
+  .frac > span:first-child { border-bottom: 0.6pt solid var(--ink); }
+  .v-rev { color: #a8431b; font-weight: 700; } .v-no { color: #555; font-weight: 700; } .v-yes { color: #1f5fae; font-weight: 700; }
+  .pagebreak { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Does Domain Fine-Tuning Change the Cascade?</h1>
+<div class="subtitle">Final Report — Calibration, Escalation, and the Cost–Accuracy<br>Frontier of a Fine-Tuned Small Model Paired with a Frontier LLM</div>
+<hr class="thin">
+<table class="meta">
+  <tr><td class="k">Course</td><td>CSE-645 Advanced Artificial Intelligence, Fall 2026</td></tr>
+  <tr><td class="k">Project track</td><td>Project 2 — Domain-Specific Fine-Tuning of an LLM</td></tr>
+  <tr><td class="k">Instructor</td><td>Dr. Soodeh Atefi</td></tr>
+  <tr><td class="k">Students</td><td>Ali Zain Kaimkhani &nbsp;·&nbsp; Muhammad Musa</td></tr>
+  <tr><td class="k">Date</td><td>6 December 2026</td></tr>
+</table>
+<hr class="thin">
+
+<h2>1. Summary</h2>
+<p>Cascaded inference answers each query with a small model and escalates the uncertain ones to a frontier model. The routing literature almost always treats the small model as fixed. We asked what happens to a cascade when its small model is domain fine-tuned. We fine-tuned Qwen3-8B with QLoRA on 30,000 MedMCQA questions (three seeds), paired it with Claude Opus 5.5 (<code>claude-opus-5-5</code>) as the escalation target, and evaluated on 2,637 MedMCQA test questions and 1,272 MedQA questions. Throughout, we separate the two ways a cascade can fail: the confidence signal can rank questions badly (<i>discrimination</i>), or it can state the wrong probabilities (<i>calibration</i>).</p>
+<div class="callout">
+<p><b>Headline.</b> Fine-tuning improves cascade accuracy, while routing efficiency remains largely unchanged at low escalation budgets. The cascade is 4–7 points more accurate at every escalation rate from 10% to 50% (significant in all three seeds), but at 10–30% budgets it captures the same share of a perfect router’s gain (about 0.29) as the unmodified model. Fine-tuning does improve discrimination by option probability (E-AURC 0.138 → 0.101) and raises routing efficiency at a 50% budget (0.32 → 0.45).</p>
+</div>
+<p>Four further findings. <b>(i) Our first hypothesis reversed.</b> We predicted that fine-tuning would make the model more overconfident; it halved raw calibration error (ECE 0.357 → 0.178), and the fitted temperature fell from 8.3 to 2.1. After temperature scaling both models are equally well calibrated (ECE ≈ 0.04). <b>(ii) Once a threshold is tuned on labelled calibration data, calibration no longer matters but accuracy does:</b> to keep answers that are 80% correct, the base model escalates 65% of questions and the fine-tuned model 50%. <b>(iii) The failure H1 predicted does appear, but out of domain:</b> thresholds tuned on MedMCQA and transferred to MedQA keep fine-tuned answers that are only 77% correct against an 80% target, missing it in about 90% of bootstrap resamples, while the base model’s transferred thresholds hold. <b>(iv) A two-feature logistic combiner</b> of option probability and permutation agreement ranks significantly better than either signal, but its cascade gains are small (under about 1 point). At matched cascade accuracy, the fine-tuned cascade spends 8–35% less on frontier calls than the base cascade.</p>
+
+<h2>2. Research questions and hypotheses</h2>
+<p>A cascade can fail in two distinct ways, and the design keeps them separate throughout. A confidence signal can rank items poorly, so the wrong items are escalated at any budget (a <b>discrimination failure</b>, measured by AUROC and AURC). Or it can rank items well but state the wrong probabilities, so a threshold expressed in probability units escalates the wrong number of items (a <b>calibration failure</b>, measured by ECE and Brier score). Fine-tuning can cause either, and they call for different remedies.</p>
+<ul>
+  <li><b>RQ1 (Accuracy).</b> How much does QLoRA fine-tuning improve the small model’s accuracy over the same model unmodified, on the primary test set and on a second, format-matched source?</li>
+  <li><b>RQ2 (Signal quality).</b> Does fine-tuning change (a) the calibration and (b) the discrimination of each escalation signal?</li>
+  <li><b>RQ3 (Cascade).</b> How does fine-tuning shift cascade performance in a budget regime, where a fixed fraction of items is escalated, and in a threshold regime, where escalation is triggered by a confidence level?</li>
+  <li><b>RQ4 (Recalibration).</b> Which of those failures does post-hoc recalibration, fit on a held-out calibration split, repair?</li>
+</ul>
+<p>The hypotheses are stated as they were registered in the proposal, before any fine-tuning run; §7 compares each with the results.</p>
+<p><b>H1.</b> QLoRA fine-tuning raises accuracy while making option probabilities overconfident (higher ECE). In the threshold regime, a confidence level set before fine-tuning — or read at face value — therefore escalates too few items, and accuracy on the items the model keeps falls below the level the threshold implies.</p>
+<p><b>H2.</b> The permutation self-consistency signal loses less discrimination under fine-tuning than option probability. Fine-tuning on gold letters sharpens the option distribution on every item, inflating option probability indiscriminately, but need not remove the model’s sensitivity to option order on items it does not actually know.</p>
+<p><b>H3</b> (a hypothesis to be tested, not an expected result). A fine-tuned small model paired with one frontier escalation target retains a large fraction of frontier-only accuracy at a substantially reduced frontier-call rate; for example, 95% of frontier accuracy at a 30% call rate.</p>
+<p><b>H4.</b> Temperature scaling repairs the threshold regime (lower ECE; realized escalation rate and retained-set accuracy close to their targets) but leaves the budget regime and AURC essentially unchanged, because it barely alters the ordering of items by confidence. Improving the budget regime requires a better ranking score, which we test with a two-feature logistic combination of both signals.</p>
+
+<h2>3. Background and positioning</h2>
+<p><b>Cascades and routing.</b> FrugalGPT (Chen et al., 2024), Hybrid LLM (Ding et al., 2024), AutoMix (Aggarwal et al., 2024) and RouteLLM (Ong et al., 2025) route queries between models of different cost; recent surveys and decision-theoretic analyses concentrate on how to set the routing rule (Moslem and Kelleher, 2026; Bouchard, 2026). Jitkrittum et al. (2023) show that confidence-based deferral works only when the first model’s confidence ranks inputs appropriately, and that it can fail under distribution shift; Gupta et al. (2024) study token-level uncertainty for language-model cascades. In nearly all of this work the small model is fixed.</p>
+<p><b>Calibration versus discrimination.</b> The distinction predates machine learning: Murphy’s (1973) decomposition of the Brier score separates reliability (calibration) from resolution (discrimination), and DeGroot and Fienberg (1983) show that a forecaster can be perfectly calibrated and still useless. Selective prediction measures the two separately: Geifman and El-Yaniv (2017) define the risk–coverage curve, and Geifman et al. (2019) introduce AURC and E-AURC to score ranking alone. Large-scale studies find calibration and ranking quality only loosely related (Galil et al., 2023), and argue that failure detection should be judged by ranking metrics (Jaeger et al., 2023). Our framing maps the two properties onto the two ways a cascade is run: a fixed escalation budget uses only the order of the confidence scores, so only discrimination can make it fail; a probability threshold reads the scores as probabilities, so it is the regime in which calibration matters.</p>
+<p><b>Fine-tuning and calibration.</b> Pre-trained transformers are reasonably calibrated in domain and degrade out of domain (Desai and Durrett, 2020); fine-tuning frequently pushes models toward overconfidence (Kong et al., 2020; Yang et al., 2024), while post-training also changes calibration (OpenAI, 2023; Zhu et al., 2023). Temperature scaling (Guo et al., 2017) is the standard post-hoc remedy. Multiple-choice LLMs are sensitive to option order (Pezeshkpour and Hruschka, 2024; Zheng et al., 2024), which motivates permutation agreement as a second signal. To our knowledge, no prior study measures how domain fine-tuning of the small model changes both failure modes of a cascade, under both regimes, with recalibration as a control.</p>
+
+<h2>4. Data and splits</h2>
+<p>MedMCQA (Pal et al., 2022) provides the training, calibration and primary test data; the 4-option English MedQA-USMLE test set (Jin et al., 2021) is a format-matched second source. Items were deduplicated on normalized question text plus the sorted option set; copies with conflicting answer keys were dropped, as were items with empty or repeated options. Dataset revisions, item-ID lists and hashes are committed to the repository.</p>
+<table class="data">
+  <tr><th>Split</th><th>Source</th><th class="n">Items</th><th>Use</th></tr>
+  <tr><td>Fine-tuning</td><td>MedMCQA train</td><td class="n">30,000</td><td>QLoRA training (seeded sample from 163,221 unique valid items)</td></tr>
+  <tr><td>Fine-tuning dev</td><td>MedMCQA train</td><td class="n">1,000</td><td>Dev loss during training; disjoint from training</td></tr>
+  <tr><td>Calibration</td><td>MedMCQA validation</td><td class="n">1,500</td><td>Fitting temperatures, thresholds and the combiner; stratified by subject</td></tr>
+  <tr><td>Test (primary)</td><td>MedMCQA validation</td><td class="n">2,637</td><td>All headline results; disjoint from calibration</td></tr>
+  <tr><td>Test (secondary)</td><td>MedQA-USMLE test</td><td class="n">1,272</td><td>Transfer across sources</td></tr>
+</table>
+<p>MedMCQA test questions span 20 subjects; Dental is the largest (829 items, 31%). Both sources are substantially present in open web data (§9).</p>
+
+<h2>5. Method</h2>
+<h3>5.1 Small model, prompt and scoring</h3>
+<p>The small model is <code>Qwen/Qwen3-8B</code> (Yang et al., 2025), pinned to revision <code>b968826d</code>, with thinking disabled. A fixed prompt presents the question and options A–D and asks for the letter. We read the four letter logits at the first answer token, immediately after Qwen3’s empty reasoning block; no text is generated. The letters are single tokens, they hold a median of at least 0.9998 of the next-token probability in every run, and one of them is the top prediction on 100% of items. The model’s answer is the letter with the highest logit. Each question is scored in its original option order and in nine fixed permutations shared by all models (10 presentations).</p>
+
+<h3>5.2 QLoRA fine-tuning</h3>
+<p>Each training example is the exact inference prompt followed by the gold letter, and the loss is computed only on the answer tokens, so training targets the position evaluation reads. We used QLoRA (Dettmers et al., 2023): the base model in 4-bit NF4 with double quantization and bf16 compute, and LoRA adapters (Hu et al., 2022) of rank 16, alpha 32 and dropout 0.05 on all attention and MLP projections. Training ran for 2 epochs (1,876 steps) at learning rate 2×10<sup>−4</sup> with cosine decay and 3% warm-up, effective batch 32, with <code>transformers.Trainer</code> and PEFT (Wolf et al., 2020; Mangrulkar et al., 2022). Each seed took 0.60 H100-hours with 26.6 GB peak memory.</p>
+<figure class="narrow">
+  <img src="figures/dev_loss.png" alt="Dev loss against optimizer step for three seeds, lowest near step 900 and higher during the second epoch.">
+  <div class="caption"><b>Figure 1.</b> Dev loss on the 1,000-item fine-tuning dev split. All three seeds reach their minimum at the end of epoch 1 (steps 800–900, loss 0.338–0.339) and end at 0.378–0.403 after epoch 2, a mild second-epoch overfit. We kept the registered 2-epoch protocol for all results.</div>
+</figure>
+<p><b>Precision control.</b> Fine-tuned models run in NF4 with an adapter, so every before-and-after comparison uses the base model scored in the same NF4 precision (<code>base_nf4</code>). Quantization alone costs 2.3 points of accuracy on test (0.585 in bf16 vs 0.562 in NF4, 95% CI of the difference [−0.036, −0.010]) and does not change calibration significantly (raw ECE 0.346 vs 0.357).</p>
+
+<h3>5.3 Escalation signals</h3>
+<ul>
+  <li><b>Option probability</b> (maximum softmax probability; Hendrycks and Gimpel, 2017): the softmax probability of the chosen letter, from the original-order presentation. For ranking we use its log-odds, which orders items identically but does not saturate at 1.0.</li>
+  <li><b>Permutation agreement</b>: the share of the 10 presentations whose answer is the same option <i>content</i> as the original-order answer. It takes the values 0.1, 0.2, …, 1.0.</li>
+</ul>
+
+<h3>5.4 Cascade regimes and escalation rules</h3>
+<p>For each question the cascade keeps the small model’s answer or replaces it with the frontier model’s cached answer. In the <b>budget regime</b> a fixed share <i>r</i> of questions is escalated, the least confident first, for <i>r</i> = 10%, 20%, 30% and 50%. In the <b>threshold regime</b> a question is escalated when its confidence falls below a cut-off <i>c</i>. We evaluate four threshold rules:</p>
+<ol>
+  <li><b>Face value</b>: <i>c</i> = 0.9, read as a probability.</li>
+  <li><b>Risk-controlled threshold</b>: on the calibration split, the most permissive cut-off whose kept answers reach a target accuracy (75, 80, 85 or 90%), applied unchanged to the test split. This is an <b>empirical accuracy target</b>, not a formal statistical guarantee: nothing ensures that the test split reaches the target, so we report how often it does across bootstrap resamples. Methods with finite-sample guarantees, such as selection with guaranteed risk (Geifman and El-Yaniv, 2017), would require a confidence-adjusted target and are left to future work.</li>
+  <li><b>Threshold reuse</b>: the base model’s tuned cut-off applied unchanged after fine-tuning, the deployment H1 describes.</li>
+  <li><b>Threshold transfer</b>: cut-offs tuned on MedMCQA calibration applied to MedQA.</li>
+</ol>
+
+<h3>5.5 Recalibration and the two-feature combiner</h3>
+<p><b>Temperature scaling</b> (Guo et al., 2017) divides the four letter logits by one scalar <i>T</i>, fitted on the calibration split by minimizing negative log-likelihood and applied unchanged to test. It never changes the chosen answer; with four options it can reorder items slightly, so ranking metrics are computed for both raw and scaled confidence. The <b>combiner</b> is a Platt-style logistic regression (Platt, 1999) of small-model correctness on two standardized features, option-probability log-odds and permutation agreement, fitted on the calibration split. Its output is a probability of being correct, so it is both a new ranking score and calibrated by construction.</p>
+
+<h3>5.6 Evaluation protocol and statistics</h3>
+<p>Calibration is measured by ECE, multiclass Brier score and NLL; discrimination by AUROC, AURC and E-AURC; the cascade by accuracy at fixed escalation rates, routing efficiency, and, in the threshold regime, escalation rate, kept-answer accuracy and system accuracy. Formal definitions and formulas for every metric are in <b>Appendix A</b>. All ranking metrics are computed as expected values under random tie-breaking, because permutation agreement takes only ten values. Comparisons with the base model use paired bootstrap 95% confidence intervals over test items (1,000 resamples; Efron and Tibshirani, 1993). Threshold results use a joint bootstrap that resamples calibration items, re-tunes the cut-off, and evaluates it on resampled test items. Fine-tuned results are reported as the mean over three seeds, with the standard deviation where it matters; per-seed values are in Appendix B.</p>
+
+<h3>5.7 Frontier model and cost</h3>
+<p>The escalation target is Claude Opus 5.5 (<code>claude-opus-5-5</code>, accessed 19 October 2026), queried once per item with every response cached and committed. It scores 0.890 on MedMCQA test and 0.969 on MedQA. Frontier cost per item is computed from the cached token counts at the published standard rates of $4 per million input tokens and $20 per million output tokens; a MedMCQA test question averages 129 input and 107 output tokens. The small model’s cost is reported in H100 GPU-seconds.</p>
+
+<h2>6. Results</h2>
+<h3>6.1 Accuracy (RQ1)</h3>
+<table class="data">
+  <tr><th>Model</th><th class="n">MedMCQA test</th><th class="n">MedQA</th></tr>
+  <tr><td>Base, bf16</td><td class="n">0.585</td><td class="n">0.637</td></tr>
+  <tr><td>Base, NF4 (reference)</td><td class="n">0.562</td><td class="n">0.622</td></tr>
+  <tr><td>Fine-tuned, NF4 + adapter (mean ± sd, 3 seeds)</td><td class="n">0.627 ± 0.009</td><td class="n">0.643 ± 0.011</td></tr>
+  <tr><td>Fine-tuned − base NF4, per seed</td><td class="n">+0.066, +0.074, +0.056</td><td class="n">+0.030, +0.009, +0.026</td></tr>
+  <tr><td>Frontier (Claude Opus 5.5)</td><td class="n">0.890</td><td class="n">0.969</td></tr>
+</table>
+<div class="caption"><b>Table 1.</b> Accuracy. In domain every seed is significantly better than the base model (95% CIs exclude 0). On MedQA two of three seeds are significant; the gain transfers only weakly.</div>
+
+<h3>6.2 Calibration (RQ2a)</h3>
+<table class="data">
+  <tr><th>MedMCQA test</th><th class="n">Base NF4</th><th class="n">Fine-tuned</th><th>Fine-tuned − base</th></tr>
+  <tr><td>Fitted temperature <i>T</i></td><td class="n">8.29</td><td class="n">2.05–2.10</td><td>—</td></tr>
+  <tr><td>Mean confidence vs accuracy, raw</td><td class="n">0.918 vs 0.562</td><td class="n">0.805 vs 0.627</td><td>—</td></tr>
+  <tr><td>ECE, raw</td><td class="n">0.357</td><td class="n">0.178 ± 0.012</td><td>−0.167 to −0.190, significant in all seeds</td></tr>
+  <tr><td>ECE, temperature-scaled</td><td class="n">0.038</td><td class="n">0.039 ± 0.006</td><td>Not significant in any seed</td></tr>
+  <tr><td>Brier score, raw / scaled</td><td class="n">0.766 / 0.550</td><td class="n">0.540 / 0.482</td><td>Both significant (scaled: −0.065 to −0.070)</td></tr>
+  <tr><td>NLL, raw / scaled</td><td class="n">3.479 / 1.028</td><td class="n">1.093 / 0.905</td><td>—</td></tr>
+  <tr><td>MedQA: ECE raw / scaled</td><td class="n">0.322 / 0.062</td><td class="n">0.214 / 0.052</td><td>Raw significant in all seeds; scaled not</td></tr>
+</table>
+<div class="caption"><b>Table 2.</b> Calibration of option probability. Fine-tuning halves raw calibration error, contrary to H1. A single fitted temperature brings both models to the same ECE; the fine-tuned model’s remaining Brier and NLL advantage after scaling reflects its higher accuracy, not better calibration.</div>
+<figure>
+  <img src="figures/reliability.png" alt="Reliability diagrams for the base model and three fine-tuned seeds.">
+  <div class="caption"><b>Figure 2.</b> Reliability diagrams on MedMCQA test (15 equal-mass bins). Circles: raw confidence; squares: temperature-scaled; dotted diagonal: perfect calibration. About half of the base model’s raw answers sit at confidence near 1.0, where bin accuracy ranges from about 0.45 to 0.93. The fine-tuned models are closer to the diagonal, and every scaled curve lies near it.</div>
+</figure>
+
+<h3>6.3 Discrimination (RQ2b)</h3>
+<table class="data">
+  <tr><th>Signal</th><th class="n">AUROC base → fine-tuned</th><th class="n">E-AURC base → fine-tuned</th><th>Paired difference</th></tr>
+  <tr class="grp"><td colspan="4">MedMCQA test</td></tr>
+  <tr><td>Option probability</td><td class="n nw">0.729 → 0.768 ± 0.011</td><td class="n nw">0.138 → 0.101 ± 0.002</td><td>AUROC +0.027 to +0.048; E-AURC −0.035 to −0.039; all significant</td></tr>
+  <tr><td>Option probability, scaled</td><td class="n">0.728 → 0.769</td><td class="n">0.137 → 0.101</td><td>Same conclusion</td></tr>
+  <tr><td>Permutation agreement</td><td class="n nw">0.725 → 0.722 ± 0.010</td><td class="n nw">0.170 → 0.161 ± 0.004</td><td>Not significant in any seed</td></tr>
+  <tr class="grp"><td colspan="4">MedQA</td></tr>
+  <tr><td>Option probability</td><td class="n nw">0.726 → 0.735 ± 0.009</td><td class="n">0.130 → 0.117</td><td>Not significant in any seed</td></tr>
+  <tr><td>Permutation agreement</td><td class="n nw">0.707 → 0.683 ± 0.015</td><td class="n">0.172 → 0.183</td><td>Lower in all seeds; significant in one</td></tr>
+</table>
+<div class="caption"><b>Table 3.</b> Discrimination. E-AURC removes the effect of accuracy, so its improvement means fine-tuning genuinely helps option probability separate right from wrong answers. Permutation agreement does not improve, and outside the training domain neither signal’s ranking improves.</div>
+<figure>
+  <img src="figures/risk_coverage.png" alt="Risk-coverage curves for option probability and permutation agreement.">
+  <div class="caption"><b>Figure 3.</b> Risk–coverage curves on MedMCQA test: the error rate among the questions the small model keeps, as it keeps more. Lower is better. Permutation agreement is flat at the left because many answers agree in all 10 orderings (37% of base answers and 52–55% of fine-tuned answers), and about one in five of those is still wrong.</div>
+</figure>
+<p>The error analysis (§6.8) explains the permutation result: fine-tuning makes wrong answers more consistent. The share of the fine-tuned model’s errors that are identical in all 10 orderings rises from 18% to 27–31%, so agreement across orderings becomes a weaker warning sign.</p>
+
+<h3>6.4 Budget regime (RQ3)</h3>
+<table class="data">
+  <tr><th>MedMCQA test</th><th class="n">10%</th><th class="n">20%</th><th class="n">30%</th><th class="n">50%</th></tr>
+  <tr><td>Random escalation, base</td><td class="n">0.594</td><td class="n">0.627</td><td class="n">0.660</td><td class="n">0.726</td></tr>
+  <tr><td>Base, option probability</td><td class="n">0.614</td><td class="n">0.669</td><td class="n">0.714</td><td class="n">0.791</td></tr>
+  <tr><td>Fine-tuned, option probability</td><td class="n">0.676</td><td class="n">0.723</td><td class="n">0.766</td><td class="n">0.833</td></tr>
+  <tr><td>Fine-tuned − base (range over seeds)</td><td class="n">+0.054 to +0.068</td><td class="n">+0.051 to +0.059</td><td class="n">+0.048 to +0.056</td><td class="n">+0.041 to +0.043</td></tr>
+  <tr><td>Base, permutation agreement</td><td class="n">0.622</td><td class="n">0.675</td><td class="n">0.728</td><td class="n">0.803</td></tr>
+  <tr><td>Fine-tuned, permutation agreement</td><td class="n">0.681</td><td class="n">0.732</td><td class="n">0.774</td><td class="n">0.830</td></tr>
+  <tr><td>Routing efficiency, base / fine-tuned (option prob.)</td><td class="n">0.30 / 0.30</td><td class="n">0.31 / 0.29</td><td class="n">0.27 / 0.28</td><td class="n">0.32 / 0.45</td></tr>
+  <tr><td>Fine-tuned cascade as share of frontier accuracy</td><td class="n">76%</td><td class="n">81%</td><td class="n">86%</td><td class="n">94%</td></tr>
+</table>
+<div class="caption"><b>Table 4.</b> Cascade accuracy at fixed escalation rates (fine-tuned = mean of 3 seeds; seed sd ≤ 0.011). Every fine-tuned − base difference is significant in every seed. Routing efficiency is the share of a perfect router’s gain over random escalation that the cascade captures (Appendix A).</div>
+<figure>
+  <img src="figures/cascade.png" alt="Cascade accuracy against escalation rate for both signals.">
+  <div class="caption"><b>Figure 4.</b> Budget-regime cascade on MedMCQA test, per run. Dashed lines: random escalation for each run; dotted line: frontier alone.</div>
+</figure>
+<p>Fine-tuning raises cascade accuracy by 4–7 points at every budget, and the fine-tuned cascade at 20% escalation (0.723) beats the base cascade at 30% (0.714). At 10–30% budgets, however, routing efficiency is unchanged: the gain comes from the small model answering more questions correctly, not from better escalation decisions. Routing efficiency rises at a 50% budget (0.32 → 0.45), where the budget exceeds the fine-tuned model’s error rate (37%) and option probability’s improved ranking of the confident questions starts to matter. Permutation agreement gives the more accurate cascade at 10–30% for both models despite its lower AUROC; option probability is better at 50%. Temperature scaling changes budget-regime accuracy by at most 0.007 at any rate. On MedQA the fine-tuned cascade gains 0.7–2.8 points, significant in all seeds only at 50% (+0.017).</p>
+
+<h3>6.5 Threshold regime (RQ3, RQ4)</h3>
+<p><b>Face value.</b> Escalating when raw confidence is below 0.9, the base model keeps 76% of questions but only 63% of the kept answers are correct (cascade 0.689). Fine-tuning keeps 49% at 83% correct (cascade 0.837): far better, but still short of the 90% the threshold implies. With temperature-scaled confidence the threshold over-corrects for both models: kept answers are 96–97% correct, and almost everything is escalated (base 95%, fine-tuned 88%), giving frontier-level accuracy (0.889 and 0.888). One temperature cannot fit both the bulk of the distribution and its confident tail.</p>
+<table class="data">
+  <tr><th>Rule (MedMCQA test)</th><th>Model</th><th class="n">Escalated</th><th class="n">Kept accuracy</th><th class="n">Target met</th><th class="n">Cascade</th></tr>
+  <tr class="grp"><td colspan="6">Risk-controlled, target 80%, tuned per model on calibration</td></tr>
+  <tr><td>Raw option probability</td><td>Base</td><td class="n">64.7%</td><td class="n">0.811</td><td class="n">67%</td><td class="n">0.846</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">49.8%</td><td class="n">0.818</td><td class="n">83%</td><td class="n">0.832</td></tr>
+  <tr><td>Temperature-scaled</td><td>Base</td><td class="n">65.4%</td><td class="n">0.808</td><td class="n">58%</td><td class="n">0.846</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">49.5%</td><td class="n">0.818</td><td class="n">81%</td><td class="n">0.831</td></tr>
+  <tr><td>Combiner</td><td>Base</td><td class="n">62.6%</td><td class="n">0.817</td><td class="n">68%</td><td class="n">0.848</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">46.6%</td><td class="n">0.812</td><td class="n">75%</td><td class="n">0.828</td></tr>
+  <tr class="grp"><td colspan="6">Threshold reuse: base model’s tuned cut-off kept after fine-tuning (target 80%)</td></tr>
+  <tr><td>Raw option probability</td><td>Fine-tuned</td><td class="n">100%</td><td class="n">—</td><td class="n">—</td><td class="n">0.890</td></tr>
+  <tr><td>Temperature-scaled</td><td>Fine-tuned</td><td class="n">51.0%</td><td class="n">0.827</td><td class="n">84%</td><td class="n">0.837</td></tr>
+</table>
+<div class="caption"><b>Table 5.</b> Tuned thresholds on MedMCQA test (fine-tuned = mean of 3 seeds). <i>Target met</i> is the share of joint bootstrap resamples, with the cut-off re-tuned on each, in which the test split’s kept answers reached 80%. Appendix C gives all four targets.</div>
+<figure>
+  <img src="figures/thresholds.png" alt="Left: share escalated against target accuracy for base and fine-tuned. Right: MedQA kept-answer accuracy against target.">
+  <div class="caption"><b>Figure 5.</b> Left: escalation needed to reach each kept-answer accuracy target on MedMCQA test; fine-tuning saves 14–18 points of escalation at every target. Right: thresholds tuned on MedMCQA calibration and applied to MedQA. The base model’s transferred thresholds overshoot their targets, while the fine-tuned model’s fall short by 3–5 points.</div>
+</figure>
+<p><b>Risk-controlled thresholds.</b> Tuned on the calibration split, the cut-off produces kept answers close to each target on test, and the fine-tuned model needs 14–18 points less escalation than the base model at every target (Figure 5, left). Raw and temperature-scaled confidence give almost identical results: once a threshold is tuned on labelled data, only the ordering of the scores matters, so calibration becomes irrelevant. The targets are empirical, not guaranteed: across resamples they are met 58–93% of the time, depending on model and target.</p>
+<p><b>Threshold reuse.</b> Kept unchanged after fine-tuning, the base model’s raw cut-off (a confidence of 1 − 5×10<sup>−5</sup> for the 80% target) is never reached by the fine-tuned model, whose confidences are less extreme, so it escalates every question: safe, but it saves nothing. This is the opposite of the failure H1 predicted. When both models are temperature-scaled, the reused cut-off works almost as well as a re-tuned one (51.0% vs 49.5% escalated).</p>
+<p><b>Threshold transfer.</b> On MedQA, thresholds tuned on MedMCQA calibration behave differently for the two models. The base model’s kept answers exceed every target (for example, 0.818 against 0.80, met in 81% of resamples). The fine-tuned model’s fall short at every target (0.770 against 0.80, met in only 9% of resamples), because it escalates too few questions (40% vs 50% in domain). This is exactly the failure H1 predicted, appearing under a shift of source rather than after fine-tuning in domain, and it is consistent with fine-tuned models staying calibrated in domain but not out of it (Desai and Durrett, 2020).</p>
+
+<h3>6.6 Two-feature combiner (RQ4)</h3>
+<table class="data">
+  <tr><th>MedMCQA test</th><th class="n">AUROC</th><th class="n">E-AURC</th><th class="n">10%</th><th class="n">20%</th><th class="n">30%</th><th class="n">50%</th></tr>
+  <tr class="grp"><td colspan="7">Base NF4</td></tr>
+  <tr><td>Option probability</td><td class="n">0.729</td><td class="n">0.138</td><td class="n">0.614</td><td class="n">0.669</td><td class="n">0.714</td><td class="n">0.791</td></tr>
+  <tr><td>Permutation agreement</td><td class="n">0.725</td><td class="n">0.170</td><td class="n">0.622</td><td class="n">0.675</td><td class="n">0.728</td><td class="n">0.803</td></tr>
+  <tr><td>Combiner</td><td class="n">0.758</td><td class="n">0.125</td><td class="n">0.622</td><td class="n">0.682</td><td class="n">0.724</td><td class="n">0.808</td></tr>
+  <tr class="grp"><td colspan="7">Fine-tuned (mean of 3 seeds)</td></tr>
+  <tr><td>Option probability</td><td class="n">0.768</td><td class="n">0.101</td><td class="n">0.676</td><td class="n">0.723</td><td class="n">0.766</td><td class="n">0.833</td></tr>
+  <tr><td>Permutation agreement</td><td class="n">0.722</td><td class="n">0.161</td><td class="n">0.681</td><td class="n">0.732</td><td class="n">0.774</td><td class="n">0.830</td></tr>
+  <tr><td>Combiner</td><td class="n">0.780</td><td class="n">0.096</td><td class="n">0.682</td><td class="n">0.728</td><td class="n">0.773</td><td class="n">0.838</td></tr>
+</table>
+<div class="caption"><b>Table 6.</b> Combiner vs single signals. Columns 10–50% are budget-regime cascade accuracy.</div>
+<p>The combiner ranks significantly better than either signal in every run: AUROC is higher than option probability’s by 0.010–0.014 for the fine-tuned seeds and 0.029 for the base model, and E-AURC is lower, all with CIs excluding zero. Its cascade gains are small. Over option probability it adds +0.002 to +0.011 for the fine-tuned seeds (significant in about half of the seed–budget pairs) and +0.007 to +0.018 for the base model (all significant). It roughly matches permutation agreement at 10–30% and is the best of the three at 50%. It is also calibrated (ECE 0.040–0.042 on test), so it supports the face-value regime as well as temperature scaling does. The fitted weights show that fine-tuning reduces what permutation agreement adds: its standardized coefficient falls from 0.51 for the base model to 0.29–0.30 for the fine-tuned seeds, while option probability’s rises from 0.68 to 0.86–0.94. On MedQA the combiner’s AUROC is 0.747 against 0.735 for option probability.</p>
+
+<h3>6.7 Cost at matched accuracy</h3>
+<p>Frontier-only inference costs $2.66 per 1,000 MedMCQA test queries. The small model adds about 0.1 H100-seconds per question for all 10 orderings (0.01 s for the single ordering option probability needs), which is unpriced here because LARCC time is not billed.</p>
+<table class="data">
+  <tr><th>Cascade accuracy ≥</th><th class="n">Base: escalated · cost per 1,000</th><th class="n">Fine-tuned: escalated · cost per 1,000</th><th class="n">Fine-tuned saving vs base</th></tr>
+  <tr><td>0.70</td><td class="n">27% · $0.88</td><td class="n">15% · $0.58</td><td class="n">35%</td></tr>
+  <tr><td>0.75</td><td class="n">39% · $1.30</td><td class="n">27% · $0.99</td><td class="n">24%</td></tr>
+  <tr><td>0.80</td><td class="n">52% · $1.68</td><td class="n">40% · $1.44</td><td class="n">14%</td></tr>
+  <tr><td>0.85</td><td class="n">66% · $2.08</td><td class="n">56% · $1.93</td><td class="n">8%</td></tr>
+</table>
+<div class="caption"><b>Table 7.</b> Cheapest budget-regime operating point (option probability) that reaches each cascade accuracy on MedMCQA test. Frontier alone: accuracy 0.890 at $2.66 per 1,000 queries.</div>
+<figure>
+  <img src="figures/cost.png" alt="Accuracy against frontier cost per 1,000 queries for base and fine-tuned cascades.">
+  <div class="caption"><b>Figure 6.</b> Cost–accuracy frontier on MedMCQA test. Dots mark 10, 20, 30 and 50% escalation. At the same escalation rate the fine-tuned cascade spends slightly more per query, because the questions it escalates have longer frontier answers; at the same accuracy it spends less.</div>
+</figure>
+<p>The saving shrinks as the target rises, because both cascades converge on the frontier model. On MedQA the savings at matched accuracy are smaller (4–21%), in line with the smaller accuracy gain.</p>
+
+<h3>6.8 Per-subject results and error analysis</h3>
+<p><b>Subjects.</b> Fine-tuning improves accuracy in 18 of the 20 MedMCQA test subjects. Dental, the largest (829 items), has the lowest accuracy (0.487 → 0.535) and is escalated most: 45% of Dental questions are escalated at a 30% budget. Large subjects with big gains include Medicine (+0.115, n = 186), Biochemistry (+0.105, n = 108) and Pediatrics (+0.092, n = 149); Pathology and Physiology gain only +0.019. The two declines, Radiology (−0.023, n = 44) and Ophthalmology (−0.018, n = 37), are small subjects and within noise. The full table is produced by <code>cost_subjects_errors.py</code>.</p>
+<table class="data">
+  <tr><th>MedMCQA test</th><th class="n">Base NF4</th><th class="n">Fine-tuned (range over seeds)</th></tr>
+  <tr><td>Wrong answers</td><td class="n">1,156</td><td class="n">960–1,008</td></tr>
+  <tr><td>Fixed by fine-tuning / broken by fine-tuning</td><td class="n">—</td><td class="n">406–435 / 238–258</td></tr>
+  <tr><td>Confidently wrong (raw confidence ≥ 0.9), share of errors</td><td class="n">737 (64%)</td><td class="n">214–238 (22–24%)</td></tr>
+  <tr><td>… of which the frontier answers correctly</td><td class="n">81%</td><td class="n">74–78%</td></tr>
+  <tr><td>Consistently wrong (same wrong answer in all 10 orderings)</td><td class="n">205 (18%)</td><td class="n">269–300 (27–31%)</td></tr>
+  <tr><td>Both wrong (escalation cannot help)</td><td class="n">194 (17%)</td><td class="n">198–209 (21%)</td></tr>
+</table>
+<div class="caption"><b>Table 8.</b> Error categories. Percentages are shares of each model’s wrong answers.</div>
+<p>Three patterns stand out. First, fine-tuning churns answers: it fixes about 420 questions but breaks about 245. Second, it sharply reduces confidently wrong answers, from 64% to about 23% of errors, which is the calibration improvement seen from the error side. Third, it makes the remaining errors more consistent across option orderings, which is why permutation agreement stops improving. On MedQA the same shifts appear (confidently wrong 72% → 35–38% of errors; consistently wrong 28% → 40–44%), and the frontier answers 95–96% of the small model’s confidently wrong MedQA questions correctly.</p>
+
+<h2>7. Hypotheses revisited</h2>
+<table class="data">
+  <tr><th style="width:9%">Hyp.</th><th style="width:30%">Prediction</th><th style="width:15%">Verdict</th><th>Evidence</th></tr>
+  <tr><td>H1</td><td>Fine-tuning makes option probabilities more overconfident; a threshold set before fine-tuning escalates too few items.</td><td class="v-rev">Reversed in domain; holds under transfer</td><td>Raw ECE halves in every seed and on both sources; a reused base threshold escalates <i>everything</i>. Out of domain, fine-tuned thresholds escalate too few items and miss their targets.</td></tr>
+  <tr><td>H2</td><td>Permutation agreement loses less discrimination than option probability.</td><td class="v-no">Not supported as stated</td><td>Option probability did not degrade; it improved (E-AURC −0.037). Permutation agreement stayed flat, because fine-tuning makes wrong answers more order-consistent.</td></tr>
+  <tr><td>H3</td><td>About 95% of frontier accuracy at a 30% call rate.</td><td class="v-no">Refuted</td><td>86% at 30% (base 80%); 94% only at 50%. On MedQA, 83% at 30%.</td></tr>
+  <tr><td>H4</td><td>Temperature scaling repairs the threshold regime but not the budget regime; a better ranking score is needed for the latter.</td><td class="v-yes">Supported</td><td>Scaling brings ECE to ≈ 0.04 and changes budget-regime accuracy by ≤ 0.007, though it over-corrects the confident tail at face value. The combiner improves ranking significantly; its budget-regime gains are small.</td></tr>
+</table>
+<p><b>What the reversal of H1 means for each regime.</b> H1 rested on the expectation, supported by prior work (Kong et al., 2020; Yang et al., 2024), that fine-tuning sharpens the option distribution on every item. Our base checkpoint, however, is already post-trained and severely overconfident (temperature 8.3), and supervised fine-tuning on gold letters moved its probabilities <i>toward</i> its accuracy. In the <b>budget regime</b> this matters little: the regime uses only the ordering, which improved modestly for option probability and not at all for permutation agreement, so the cascade gain is mostly an accuracy gain. In the <b>threshold regime</b> it matters a great deal, but in the opposite direction to our prediction: a threshold carried over from the base model now escalates too many questions rather than too few. The failure H1 described does occur once the fine-tuned model is moved to a new source, where its tuned thresholds escalate too few questions and the kept answers fall below target.</p>
+
+<h2>8. Discussion</h2>
+<p>For a team deploying a cascade, the results suggest four practical rules. <b>Re-tune the threshold whenever the small model changes.</b> A threshold is a property of a particular model, not of the task; reused after fine-tuning, ours stopped saving any frontier calls. <b>If labelled data from the deployment distribution is available, tune the threshold on it and calibration stops mattering;</b> raw and temperature-scaled confidence then give the same operating points. <b>If no such data is available,</b> temperature scaling or the logistic combiner makes face-value thresholds honest on average, but a single temperature over-corrects the most confident answers, so a fixed 0.9 cut-off escalates far more than needed. <b>Expect thresholds not to transfer across sources;</b> the fine-tuned model was over-confident on MedQA relative to MedMCQA, and its kept answers fell short of the target.</p>
+<p>On the research question itself, fine-tuning the small model is a good investment for the cascade mainly because it makes the small model more accurate. It improves the routing signal only modestly, and the second signal we tested became less useful after fine-tuning. Better escalation decisions therefore need either a better ranking score or a target that is matched to where the frontier model actually helps, not more fine-tuning alone.</p>
+
+<h2>9. Limitations</h2>
+<ul>
+  <li><b>Benchmark contamination.</b> Using 8-gram overlap with the Dolma 1.6 corpus, Gallifant et al. (2024) find 99.21% of MedQA test questions and 34.13% of MedMCQA test questions in open web data. Qwen3’s pretraining data is not public, so this indicates availability rather than proof of exposure. Our headline comparisons are within-model and relative — the same items and model, before and after fine-tuning — so contamination threatens absolute accuracy far more than the calibration and ranking comparisons (Sainz et al., 2023). The frontier model’s 0.969 on MedQA, and the base model being more accurate on MedQA than on MedMCQA, are consistent with exposure; MedQA results, including the transfer findings, should be read with this in mind. The contamination-stratified analysis we proposed requires an external n-gram index service and was not carried out.</li>
+  <li><b>Scope.</b> One small model and size, one frontier model, one domain and one task format. Multiple-choice QA with exact-match scoring is a deliberately simplified, controlled stand-in for open-ended enterprise tasks.</li>
+  <li><b>Precision.</b> All fine-tuned results are in 4-bit NF4; quantization costs 2.3 points of accuracy against bf16, though it does not change calibration significantly.</li>
+  <li><b>Empirical thresholds.</b> The risk-controlled thresholds meet their targets in 58–93% of resamples in domain; they carry no finite-sample guarantee.</li>
+  <li><b>Where escalation helps.</b> Both signals rank the small model’s errors, not the questions on which the frontier model would fix them (Jitkrittum et al., 2023). With the frontier at 0.890 the two largely coincide here, but 17–21% of the small model’s errors are also frontier errors, and on harder tasks the gap would grow.</li>
+  <li><b>Training length.</b> Dev loss was lowest after one epoch in all seeds; we kept the registered two-epoch protocol and did not run a one-epoch comparison.</li>
+</ul>
+
+<h2>10. Compute and cost</h2>
+<p>All GPU work ran on UofL LARCC H100 NVL nodes. Fine-tuning took 0.60–0.61 H100-hours per seed (about 1.8 in total); scoring all evaluation items in 10 orderings took 2–7 minutes of GPU time per model and split. The single frontier pass over all 5,409 evaluation items cost about $15 and is cached, so no analysis in this report repeated an API call. All analyses beyond scoring run on a CPU in under a minute.</p>
+
+<h2>11. Future work</h2>
+<p>For a workshop submission we plan to (i) move to a harder, open-ended task where the small model is weaker and escalation matters more; (ii) add a second model size and other model families and providers; (iii) run the contamination-stratified analysis and a drug-name perturbation subset (Gallifant et al., 2024); (iv) replace empirical thresholds with ones carrying finite-sample guarantees; (v) learn a deferral rule that targets questions the frontier model fixes rather than all small-model errors; and (vi) compare one- and two-epoch training.</p>
+
+<h2>12. Reproducibility</h2>
+<p>The repository pins model, dataset and frontier versions (<code>configs/pinned.json</code>), commits the frozen splits with hashes and the frontier response cache, and writes one per-item table per model run; 53 unit tests cover the metrics, prompts, training examples, recalibration and escalation rules. After the GPU scoring jobs, every number in this report comes from four CPU commands:</p>
+<pre>python scripts/compare_runs.py --runs base_nf4 ft_s1 ft_s2 ft_s3 --split test
+python scripts/routing_analysis.py --runs base_nf4 ft_s1 ft_s2 ft_s3 --split test
+python scripts/cost_subjects_errors.py --split test
+python scripts/report_figures.py</pre>
+<p>Each of the first three is run once more with <code>--split medqa_test</code>.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>Aggarwal, P., Madaan, A., et al. (2024). AutoMix: Automatically Mixing Language Models. NeurIPS 2024. arXiv:2310.12963.</p>
+<p>Bouchard, D. (2026). Is Escalation Worth It? A Decision-Theoretic Characterization of LLM Cascades. arXiv:2605.06350.</p>
+<p>Brier, G. W. (1950). Verification of Forecasts Expressed in Terms of Probability. Monthly Weather Review, 78(1), 1–3.</p>
+<p>Chen, L., Zaharia, M., and Zou, J. (2024). FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance. Transactions on Machine Learning Research. arXiv:2305.05176.</p>
+<p>DeGroot, M. H., and Fienberg, S. E. (1983). The Comparison and Evaluation of Forecasters. Journal of the Royal Statistical Society, Series D (The Statistician), 32(1/2), 12–22.</p>
+<p>Desai, S., and Durrett, G. (2020). Calibration of Pre-trained Transformers. EMNLP 2020. arXiv:2003.07892.</p>
+<p>Dettmers, T., Pagnoni, A., Holtzman, A., and Zettlemoyer, L. (2023). QLoRA: Efficient Finetuning of Quantized LLMs. NeurIPS 2023. arXiv:2305.14314.</p>
+<p>Ding, D., Mallick, A., Wang, C., Sim, R., Mukherjee, S., Rühle, V., Lakshmanan, L. V. S., and Awadallah, A. H. (2024). Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing. ICLR 2024. arXiv:2404.14618.</p>
+<p>Efron, B., and Tibshirani, R. J. (1993). An Introduction to the Bootstrap. Chapman &amp; Hall/CRC.</p>
+<p>Galil, I., Dabbah, M., and El-Yaniv, R. (2023). What Can We Learn from the Selective Prediction and Uncertainty Estimation Performance of 523 ImageNet Classifiers? ICLR 2023.</p>
+<p>Gallifant, J., Chen, S., Moreira, P., Munch, N., Gao, M., Pond, J., Aerts, H., Celi, L. A., Hartvigsen, T., and Bitterman, D. S. (2024). Language Models are Surprisingly Fragile to Drug Names in Biomedical Benchmarks. Findings of EMNLP 2024. arXiv:2406.12066.</p>
+<p>Geifman, Y., and El-Yaniv, R. (2017). Selective Classification for Deep Neural Networks. NeurIPS 2017. arXiv:1705.08500.</p>
+<p>Geifman, Y., Uziel, G., and El-Yaniv, R. (2019). Bias-Reduced Uncertainty Estimation for Deep Neural Classifiers. ICLR 2019. arXiv:1805.08206.</p>
+<p>Guo, C., Pleiss, G., Sun, Y., and Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. ICML 2017. arXiv:1706.04599.</p>
+<p>Gupta, N., Narasimhan, H., Jitkrittum, W., Rawat, A. S., Menon, A. K., and Kumar, S. (2024). Language Model Cascades: Token-Level Uncertainty and Beyond. ICLR 2024. arXiv:2404.10136.</p>
+<p>Hendrycks, D., and Gimpel, K. (2017). A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks. ICLR 2017. arXiv:1610.02136.</p>
+<p>Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., and Chen, W. (2022). LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022. arXiv:2106.09685.</p>
+<p>Jaeger, P. F., Lüth, C. T., Klein, L., and Bungert, T. J. (2023). A Call to Reflect on Evaluation Practices for Failure Detection in Image Classification. ICLR 2023.</p>
+<p>Jin, D., Pan, E., Oufattole, N., Weng, W.-H., Fang, H., and Szolovits, P. (2021). What Disease Does This Patient Have? A Large-Scale Open Domain Question Answering Dataset from Medical Exams. Applied Sciences, 11(14), 6421. arXiv:2009.13081.</p>
+<p>Jitkrittum, W., Gupta, N., Menon, A. K., Narasimhan, H., Rawat, A. S., and Kumar, S. (2023). When Does Confidence-Based Cascade Deferral Suffice? NeurIPS 2023. arXiv:2307.02764.</p>
+<p>Kong, L., Jiang, H., Zhuang, Y., Lyu, J., Zhao, T., and Zhang, C. (2020). Calibrated Language Model Fine-Tuning for In- and Out-of-Distribution Data. EMNLP 2020. arXiv:2010.11506.</p>
+<p>Mangrulkar, S., Gugger, S., Debut, L., Belkada, Y., Paul, S., and Bossan, B. (2022). PEFT: State-of-the-Art Parameter-Efficient Fine-Tuning Methods. https://github.com/huggingface/peft.</p>
+<p>Moslem, Y., and Kelleher, J. D. (2026). Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey. arXiv:2603.04445.</p>
+<p>Murphy, A. H. (1973). A New Vector Partition of the Probability Score. Journal of Applied Meteorology, 12(4), 595–600.</p>
+<p>Naeini, M. P., Cooper, G. F., and Hauskrecht, M. (2015). Obtaining Well Calibrated Probabilities Using Bayesian Binning. AAAI 2015.</p>
+<p>Nixon, J., Dusenberry, M. W., Zhang, L., Jerfel, G., and Tran, D. (2019). Measuring Calibration in Deep Learning. CVPR Workshops 2019. arXiv:1904.01685.</p>
+<p>Ong, I., Almahairi, A., Wu, V., Chiang, W.-L., Wu, T., Gonzalez, J. E., Kadous, M. W., and Stoica, I. (2025). RouteLLM: Learning to Route LLMs with Preference Data. ICLR 2025. arXiv:2406.18665.</p>
+<p>OpenAI. (2023). GPT-4 Technical Report. arXiv:2303.08774.</p>
+<p>Pal, A., Umapathi, L. K., and Sankarasubbu, M. (2022). MedMCQA: A Large-scale Multi-Subject Multi-Choice Dataset for Medical Domain Question Answering. CHIL 2022, PMLR 174, 248–260. arXiv:2203.14371.</p>
+<p>Pezeshkpour, P., and Hruschka, E. (2024). Large Language Models Sensitivity to The Order of Options in Multiple-Choice Questions. Findings of NAACL 2024. arXiv:2308.11483.</p>
+<p>Platt, J. (1999). Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods. In Advances in Large Margin Classifiers, MIT Press.</p>
+<p>Sainz, O., Campos, J. A., García-Ferrero, I., Etxaniz, J., Lopez de Lacalle, O., and Agirre, E. (2023). NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for Each Benchmark. Findings of EMNLP 2023. arXiv:2310.18018.</p>
+<p>Wolf, T., et al. (2020). Transformers: State-of-the-Art Natural Language Processing. EMNLP 2020: System Demonstrations.</p>
+<p>Yang, A., et al. (Qwen Team). (2025). Qwen3 Technical Report. arXiv:2505.09388.</p>
+<p>Yang, A. X., Robeyns, M., Wang, X., and Aitchison, L. (2024). Bayesian Low-rank Adaptation for Large Language Models. ICLR 2024. arXiv:2308.13111.</p>
+<p>Zheng, C., Zhou, H., Meng, F., Zhou, J., and Huang, M. (2024). Large Language Models Are Not Robust Multiple Choice Selectors. ICLR 2024. arXiv:2309.03882.</p>
+<p>Zhu, C., Xu, B., Wang, Q., Zhang, Y., and Mao, Z. (2023). On the Calibration of Large Language Models and Alignment. Findings of EMNLP 2023. arXiv:2311.13240.</p>
+</div>
+<p class="ack">This research was supported in part by the U.S. National Science Foundation (NSF) under grants OAC2430270 and OAC2322248, and the University of Louisville’s Research Computing team.</p>
+
+<h2 class="pagebreak">Appendix A. Metric definitions</h2>
+<p>Notation. The evaluation split has <i>n</i> items. For item <i>i</i>, <i>z<sub>i</sub></i> ∈ ℝ<sup>4</sup> are the letter logits, <i>y<sub>i</sub></i> the gold option, <i>ŷ<sub>i</sub></i> = argmax<sub><i>k</i></sub> <i>z<sub>ik</sub></i> the small model’s answer, <i>a<sub>i</sub></i> = 1[<i>ŷ<sub>i</sub></i> = <i>y<sub>i</sub></i>] its correctness, <i>f<sub>i</sub></i> the frontier model’s correctness, and <i>s<sub>i</sub></i> a confidence score (higher = more confident). Ties in <i>s</i> are handled by taking expected values under uniformly random tie-breaking.</p>
+
+<div class="def"><span class="name">Accuracy.</span> The share of items answered correctly: <span class="eq">Acc = (1/<i>n</i>) Σ<sub><i>i</i></sub> <i>a<sub>i</sub></i></span></div>
+
+<div class="def"><span class="name">Option probability (confidence).</span> The softmax probability of the chosen answer, with temperature <i>T</i> (raw: <i>T</i> = 1):
+<span class="eq"><i>p<sub>ik</sub></i>(<i>T</i>) = exp(<i>z<sub>ik</sub></i> / <i>T</i>) / Σ<sub><i>j</i></sub> exp(<i>z<sub>ij</sub></i> / <i>T</i>), &nbsp;&nbsp; conf<sub><i>i</i></sub> = max<sub><i>k</i></sub> <i>p<sub>ik</sub></i>, &nbsp;&nbsp; log-odds<sub><i>i</i></sub> = log[conf<sub><i>i</i></sub> / (1 − conf<sub><i>i</i></sub>)]</span>
+It measures how sure the model says it is. The log-odds is a monotone transform used for ranking because it does not saturate at 1.0.</div>
+
+<div class="def"><span class="name">Permutation agreement.</span> With <i>m</i> = 10 presentations (original order plus nine fixed permutations) and <i>c<sub>i</sub><sup>(j)</sup></i> the option content chosen in presentation <i>j</i>:
+<span class="eq">agree<sub><i>i</i></sub> = (1/<i>m</i>) Σ<sub><i>j</i></sub> 1[<i>c<sub>i</sub><sup>(j)</sup></i> = <i>c<sub>i</sub><sup>(0)</sup></i>] ∈ {0.1, …, 1.0}</span>
+It measures whether the answer survives shuffling the options.</div>
+
+<div class="def"><span class="name">Expected calibration error (ECE, equal-mass).</span> Items are sorted by confidence and split into <i>B</i> = 15 bins of equal size (items with equal confidence always share a bin). With acc(<i>b</i>) and conf(<i>b</i>) the mean correctness and mean confidence in bin <i>b</i>:
+<span class="eq">ECE = Σ<sub><i>b</i></sub> (|<i>b</i>| / <i>n</i>) · | acc(<i>b</i>) − conf(<i>b</i>) |</span>
+It measures how far stated confidence is from observed accuracy (Naeini et al., 2015; Nixon et al., 2019); 0 is perfect. Plotting acc(<i>b</i>) against conf(<i>b</i>) gives the <b>reliability diagram</b>.</div>
+
+<div class="def"><span class="name">Brier score (multiclass).</span> <span class="eq">Brier = (1/<i>n</i>) Σ<sub><i>i</i></sub> Σ<sub><i>k</i></sub> (<i>p<sub>ik</sub></i> − 1[<i>k</i> = <i>y<sub>i</sub></i>])<sup>2</sup> &nbsp;∈ [0, 2]</span>
+A proper scoring rule (Brier, 1950) that combines calibration and discrimination (Murphy, 1973); lower is better.</div>
+
+<div class="def"><span class="name">Negative log-likelihood (NLL).</span> <span class="eq">NLL = −(1/<i>n</i>) Σ<sub><i>i</i></sub> log <i>p<sub>i,y<sub>i</sub></sub></i></span>
+The loss temperature scaling minimizes; it heavily penalizes confident wrong answers.</div>
+
+<div class="def"><span class="name">AUROC.</span> The probability that a randomly chosen correct item has higher confidence than a randomly chosen wrong one, ties counting one half. With <i>P</i> and <i>N</i> the sets of correct and wrong items:
+<span class="eq">AUROC = (1 / |<i>P</i>||<i>N</i>|) Σ<sub><i>i</i>∈<i>P</i></sub> Σ<sub><i>j</i>∈<i>N</i></sub> ( 1[<i>s<sub>i</sub></i> &gt; <i>s<sub>j</sub></i>] + ½ · 1[<i>s<sub>i</sub></i> = <i>s<sub>j</sub></i>] )</span>
+It measures discrimination over the whole ranking, independent of accuracy: 0.5 is chance, 1.0 perfect separation. Computed from average ranks.</div>
+
+<div class="def"><span class="name">Risk–coverage curve and AURC.</span> Sort items by decreasing confidence. Answering only the top <i>k</i> gives coverage <i>k</i>/<i>n</i> and selective risk, the error rate among them:
+<span class="eq">risk(<i>k</i>) = (1/<i>k</i>) Σ<sub><i>i</i> ≤ <i>k</i></sub> (1 − <i>a<sub>(i)</sub></i>), &nbsp;&nbsp; AURC = (1/<i>n</i>) Σ<sub><i>k</i>=1</sub><sup><i>n</i></sup> risk(<i>k</i>)</span>
+AURC is the area under the risk–coverage curve (Geifman and El-Yaniv, 2017; Geifman et al., 2019); lower is better. It depends on both ranking and accuracy.</div>
+
+<div class="def"><span class="name">E-AURC (excess AURC).</span> <span class="eq">E-AURC = AURC − AURC<sup>*</sup></span>
+where AURC<sup>*</sup> is the AURC of an oracle that ranks every correct item above every wrong one, at the same accuracy. It isolates ranking quality, so models with different accuracy can be compared.</div>
+
+<div class="def"><span class="name">Budget-regime cascade accuracy.</span> Escalate the ⌊<i>rn</i>⌋ least confident items, set <i>E<sub>r</sub></i>:
+<span class="eq">Acc<sub>cascade</sub>(<i>r</i>) = (1/<i>n</i>) [ Σ<sub><i>i</i>∉<i>E<sub>r</sub></i></sub> <i>a<sub>i</sub></i> + Σ<sub><i>i</i>∈<i>E<sub>r</sub></i></sub> <i>f<sub>i</sub></i> ]</span>
+Baselines: <b>random escalation</b>, (1 − <i>r</i>)·Acc + <i>r</i>·Acc<sub>frontier</sub>; and the <b>oracle</b>, which escalates the small model’s wrong items that the frontier gets right first, Acc + min(<i>r</i>, <i>h</i>), where <i>h</i> is the share of items with <i>a<sub>i</sub></i> = 0 and <i>f<sub>i</sub></i> = 1.</div>
+
+<div class="def"><span class="name">Routing efficiency.</span> <span class="eq">eff(<i>r</i>) = [ Acc<sub>cascade</sub>(<i>r</i>) − Acc<sub>random</sub>(<i>r</i>) ] / [ Acc<sub>oracle</sub>(<i>r</i>) − Acc<sub>random</sub>(<i>r</i>) ]</span>
+The share of a perfect router’s gain over random escalation that the cascade captures at budget <i>r</i>: 0 is no better than random, 1 is perfect routing. It separates better escalation decisions from a more accurate small model.</div>
+
+<div class="def"><span class="name">Threshold-regime metrics.</span> With cut-off <i>c</i>, kept set <i>K</i> = {<i>i</i> : <i>s<sub>i</sub></i> ≥ <i>c</i>}:
+<span class="eq">escalation rate = 1 − |<i>K</i>|/<i>n</i>, &nbsp;&nbsp; kept accuracy = (1/|<i>K</i>|) Σ<sub><i>i</i>∈<i>K</i></sub> <i>a<sub>i</sub></i></span><span class="eq">system accuracy = (1/<i>n</i>) [ Σ<sub><i>i</i>∈<i>K</i></sub> <i>a<sub>i</sub></i> + Σ<sub><i>i</i>∉<i>K</i></sub> <i>f<sub>i</sub></i> ]</span></div>
+
+<div class="def"><span class="name">Risk-controlled threshold.</span> On the calibration split, for target accuracy α:
+<span class="eq"><i>c</i><sup>*</sup>(α) = min { <i>c</i> : kept accuracy<sub>cal</sub>(<i>c</i>) ≥ α }</span>
+the most permissive cut-off that meets the target on calibration (escalate everything if none does); applied unchanged to the evaluation split. <b>Target met</b> is the share of joint bootstrap resamples, with <i>c</i><sup>*</sup> re-tuned on each resampled calibration set, in which the resampled evaluation split’s kept accuracy is at least α. An empirical frequency, not a guarantee.</div>
+
+<div class="def"><span class="name">Temperature scaling.</span> <span class="eq"><i>T</i><sup>*</sup> = argmin<sub><i>T</i> &gt; 0</sub> NLL<sub>cal</sub>(<i>T</i>)</span>
+found by golden-section search on β = 1/<i>T</i>, in which the NLL is convex (Guo et al., 2017).</div>
+
+<div class="def"><span class="name">Two-feature combiner.</span> With standardized features <i>x</i><sub>1</sub> = log-odds and <i>x</i><sub>2</sub> = permutation agreement (calibration-split means and standard deviations):
+<span class="eq">P(<i>a<sub>i</sub></i> = 1) = σ(<i>w</i><sub>0</sub> + <i>w</i><sub>1</sub><i>x</i><sub><i>i</i>1</sub> + <i>w</i><sub>2</sub><i>x</i><sub><i>i</i>2</sub>), &nbsp;&nbsp; σ(<i>u</i>) = 1/(1 + e<sup>−<i>u</i></sup>)</span>
+fitted by Newton’s method on calibration-split correctness with a small L2 penalty (10<sup>−3</sup>·<i>n</i>) on <i>w</i><sub>1</sub>, <i>w</i><sub>2</sub>.</div>
+
+<div class="def"><span class="name">Frontier cost per query.</span> <span class="eq">cost<sub><i>i</i></sub> = (4 · in<sub><i>i</i></sub> + 20 · out<sub><i>i</i></sub>) / 10<sup>6</sup> USD, &nbsp;&nbsp; cost per 1,000 queries = (1000/<i>n</i>) Σ<sub><i>i</i>∈<i>E</i></sub> cost<sub><i>i</i></sub></span>
+with in<sub><i>i</i></sub> and out<sub><i>i</i></sub> the cached input and output token counts. <b>Matched accuracy</b> compares the cheapest operating points that reach the same cascade accuracy.</div>
+
+<div class="def"><span class="name">Paired bootstrap confidence interval.</span> For a difference Δ = metric(fine-tuned) − metric(base), resample the <i>n</i> items with replacement 1,000 times, recompute Δ on each resample using the same items for both models, and report the 2.5th and 97.5th percentiles (Efron and Tibshirani, 1993). Temperatures and combiner weights stay fixed at their calibration-split values.</div>
+
+<h2>Appendix B. Per-seed results (MedMCQA test)</h2>
+<table class="data">
+  <tr><th>Run</th><th class="n">Accuracy</th><th class="n"><i>T</i></th><th class="n">ECE raw</th><th class="n">ECE scaled</th><th class="n">AUROC (prob.)</th><th class="n">E-AURC (prob.)</th><th class="n">AUROC (perm.)</th><th class="n">Cascade 30%</th></tr>
+  <tr><td>Base NF4</td><td class="n">0.562</td><td class="n">8.29</td><td class="n">0.357</td><td class="n">0.038</td><td class="n">0.729</td><td class="n">0.138</td><td class="n">0.725</td><td class="n">0.714</td></tr>
+  <tr><td>Seed 1</td><td class="n">0.628</td><td class="n">2.10</td><td class="n">0.179</td><td class="n">0.040</td><td class="n">0.770</td><td class="n">0.101</td><td class="n">0.716</td><td class="n">0.769</td></tr>
+  <tr><td>Seed 2</td><td class="n">0.636</td><td class="n">2.05</td><td class="n">0.166</td><td class="n">0.032</td><td class="n">0.756</td><td class="n">0.103</td><td class="n">0.718</td><td class="n">0.766</td></tr>
+  <tr><td>Seed 3</td><td class="n">0.618</td><td class="n">2.10</td><td class="n">0.189</td><td class="n">0.044</td><td class="n">0.777</td><td class="n">0.098</td><td class="n">0.734</td><td class="n">0.761</td></tr>
+  <tr><td>Mean ± sd</td><td class="n">0.627 ± 0.009</td><td class="n">2.08</td><td class="n">0.178 ± 0.012</td><td class="n">0.039 ± 0.006</td><td class="n">0.768 ± 0.011</td><td class="n">0.101 ± 0.002</td><td class="n">0.722 ± 0.010</td><td class="n">0.766 ± 0.004</td></tr>
+</table>
+
+<h2>Appendix C. Risk-controlled thresholds, all targets</h2>
+<table class="data small">
+  <tr><th>Target</th><th>Model</th><th class="n">Escalated</th><th class="n">Kept accuracy</th><th class="n">Target met</th><th class="n">Cascade</th><th class="n">MedQA: escalated</th><th class="n">MedQA: kept accuracy</th><th class="n">MedQA: met</th></tr>
+  <tr><td>0.75</td><td>Base</td><td class="n">55.6%</td><td class="n">0.752</td><td class="n">58%</td><td class="n">0.815</td><td class="n">47.2%</td><td class="n">0.760</td><td class="n">80%</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">37.7%</td><td class="n">0.762</td><td class="n">78%</td><td class="n">0.791</td><td class="n">27.5%</td><td class="n">0.726</td><td class="n">10%</td></tr>
+  <tr><td>0.80</td><td>Base</td><td class="n">64.7%</td><td class="n">0.811</td><td class="n">67%</td><td class="n">0.846</td><td class="n">59.0%</td><td class="n">0.818</td><td class="n">81%</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">49.8%</td><td class="n">0.818</td><td class="n">83%</td><td class="n">0.832</td><td class="n">40.3%</td><td class="n">0.770</td><td class="n">9%</td></tr>
+  <tr><td>0.85</td><td>Base</td><td class="n">73.9%</td><td class="n">0.870</td><td class="n">85%</td><td class="n">0.870</td><td class="n">70.2%</td><td class="n">0.865</td><td class="n">77%</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">60.0%</td><td class="n">0.871</td><td class="n">86%</td><td class="n">0.860</td><td class="n">52.3%</td><td class="n">0.810</td><td class="n">7%</td></tr>
+  <tr><td>0.90</td><td>Base</td><td class="n">85.4%</td><td class="n">0.930</td><td class="n">88%</td><td class="n">0.884</td><td class="n">88.5%</td><td class="n">0.938</td><td class="n">81%</td></tr>
+  <tr><td></td><td>Fine-tuned</td><td class="n">70.5%</td><td class="n">0.918</td><td class="n">88%</td><td class="n">0.878</td><td class="n">65.7%</td><td class="n">0.867</td><td class="n">14%</td></tr>
+</table>
+<div class="caption"><b>Table C1.</b> Raw option probability, cut-offs tuned per model on MedMCQA calibration (fine-tuned = mean of 3 seeds). The left block evaluates on MedMCQA test, the right block on MedQA (threshold transfer). Temperature-scaled and combiner results are in <code>results/compare/routing/</code>; they differ from these by at most 3 points of escalation.</div>
+
+</body>
+</html>
